@@ -1,0 +1,54 @@
+# =============================================================================
+# docker-compose.yml
+# Works identically on WSL2, Mac, and VPS.
+# Dev: docker compose up
+# Prod (VPS): docker compose up -d
+# =============================================================================
+
+services:
+  app:
+    build: .
+    container_name: project-name-app   # CHANGE: use your project name
+
+    # --- Dev only: mount source code so edits are live without rebuilding ---
+    # Remove the volumes section when deploying to VPS if you prefer
+    # to bake the code into the image at build time instead
+    volumes:
+      - ./src:/app/src
+
+    # --- Ports ---------------------------------------------------------------
+    # CHANGE: map container port to host port as needed
+    # Format: "host_port:container_port"
+    ports:
+      - "8000:8000"
+
+    # --- Environment variables -----------------------------------------------
+    # Never put real secrets here — use a .env file (never committed to git)
+    env_file:
+      - .env
+
+    # --- Restart policy ------------------------------------------------------
+    # "no"            = never restart (good for dev)
+    # "unless-stopped" = restart on VPS unless manually stopped (good for prod)
+    restart: "no"   # CHANGE to "unless-stopped" on VPS
+
+    # --- Optional: add a database --------------------------------------------
+    # Uncomment and configure if your project needs one
+    # depends_on:
+    #   - db
+
+  # --- Optional: PostgreSQL database ----------------------------------------
+  # Uncomment if needed
+  # db:
+  #   image: postgres:16
+  #   container_name: project-name-db
+  #   environment:
+  #     POSTGRES_USER: ${DB_USER}
+  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
+  #     POSTGRES_DB: ${DB_NAME}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   restart: "unless-stopped"
+
+# volumes:
+#   postgres_data:
